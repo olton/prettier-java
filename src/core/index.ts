@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { DEFAULT_SETTINGS, formatJavaCode, type DefailneParamsMode, type EndOfLineSetting, type JavaFormatterSettings } from './formatter';
+import { DEFAULT_SETTINGS, formatJavaCode, type DefineParamsMode, type EndOfLineSetting, type JavaFormatterSettings } from './formatter';
 
 function getSettings(): JavaFormatterSettings {
   const config = vscode.workspace.getConfiguration('prettierjava');
@@ -8,8 +8,8 @@ function getSettings(): JavaFormatterSettings {
     printWidth: config.get<number>('printWidth', DEFAULT_SETTINGS.printWidth),
     tabWidth: config.get<number>('tabWidth', DEFAULT_SETTINGS.tabWidth),
     useTabs: config.get<boolean>('useTabs', DEFAULT_SETTINGS.useTabs),
-    defailneParams: config.get<DefailneParamsMode>('defailneParams', DEFAULT_SETTINGS.defailneParams),
-    defailneParamsIndent: config.get<number>('defailneParamsIndent', DEFAULT_SETTINGS.defailneParamsIndent),
+    defineParams: config.get<DefineParamsMode>('defineParams', DEFAULT_SETTINGS.defineParams),
+    defineParamsIndent: config.get<number>('defineParamsIndent', DEFAULT_SETTINGS.defineParamsIndent),
     continuationIndent: config.get<number>('continuationIndent', DEFAULT_SETTINGS.continuationIndent),
     caseIndent: config.get<number>('caseIndent', DEFAULT_SETTINGS.caseIndent),
     spaceBeforeMethodParen: config.get<boolean>('spaceBeforeMethodParen', DEFAULT_SETTINGS.spaceBeforeMethodParen),

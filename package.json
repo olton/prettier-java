@@ -51,7 +51,7 @@
         "prettierjava.printWidth": {
           "type": "number",
           "default": 80,
-          "description": "The line length where PrettierJava will try to wrap."
+          "description": "Preferred maximum line length before wrapping."
         },
         "prettierjava.tabWidth": {
           "type": "number",
@@ -63,7 +63,7 @@
           "default": false,
           "description": "Indent lines with tabs instead of spaces."
         },
-        "prettierjava.defailneParams": {
+        "prettierjava.defineParams": {
           "type": "string",
           "default": "none",
           "enum": [
@@ -71,25 +71,25 @@
             "inline",
             "newline"
           ],
-          "description": "Controls method parameter layout: automatic, force inline, or force one-parameter-per-line."
+          "description": "Method parameter layout mode: automatic wrapping, force inline, or force one-parameter-per-line."
         },
-        "prettierjava.defailneParamsIndent": {
+        "prettierjava.defineParamsIndent": {
           "type": "number",
           "default": 2,
           "minimum": 0,
-          "description": "Indent size in characters for parameters when defailneParams is set to newline."
+          "description": "Extra character indentation for parameter lines when defineParams is newline."
         },
         "prettierjava.continuationIndent": {
           "type": "number",
-          "default": 2,
+          "default": 1,
           "minimum": 0,
-          "description": "Additional indentation levels for wrapped continuation lines."
+          "description": "Extra continuation indent levels for wrapped lines (effective spaces = continuationIndent × tabWidth)."
         },
         "prettierjava.caseIndent": {
           "type": "number",
           "default": 1,
           "minimum": 0,
-          "description": "Additional indentation levels for statements under case/default labels."
+          "description": "Extra indent levels for statements under case/default labels (effective spaces = caseIndent × tabWidth)."
         },
         "prettierjava.spaceBeforeMethodParen": {
           "type": "boolean",
@@ -111,7 +111,7 @@
             "cr",
             "auto"
           ],
-          "description": "Which end of line characters to apply."
+          "description": "End-of-line sequence to apply in formatted output."
         }
       }
     }

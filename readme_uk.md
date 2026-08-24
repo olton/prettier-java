@@ -8,7 +8,7 @@
 - Форматування виділеного фрагмента (range formatting)
 - Керування довжиною рядка (`printWidth`)
 - Налаштування відступів (`tabWidth`, `useTabs`, `continuationIndent`)
-- Керування форматуванням параметрів методів (`defailneParams`, `defailneParamsIndent`)
+- Керування форматуванням параметрів методів (`defineParams`, `defineParamsIndent`)
 - Контроль відступу для `case/default` (`caseIndent`)
 - Контроль порожніх рядків (`keepBlankLines`)
 - Налаштування EOL (`lf`, `crlf`, `cr`, `auto`)
@@ -42,19 +42,19 @@ npm test
 
 Усі налаштування мають префікс `prettierjava.`:
 
-| Налаштування             | Тип                         | За замовчуванням | Опис                                                             |
-| ------------------------ | --------------------------- | ---------------- | ---------------------------------------------------------------- |
-| `enable`                 | `boolean`                   | `true`           | Увімкнути/вимкнути форматер                                      |
-| `printWidth`             | `number`                    | `80`             | Бажана максимальна довжина рядка                                 |
-| `tabWidth`               | `number`                    | `2`              | Кількість пробілів на один рівень відступу                       |
-| `useTabs`                | `boolean`                   | `false`          | Використовувати таби замість пробілів                            |
-| `defailneParams`         | `none \| inline \| newline` | `none`           | Режим форматування параметрів методу                             |
-| `defailneParamsIndent`   | `number`                    | `2`              | Відступ у символах для параметрів при `defailneParams = newline` |
-| `continuationIndent`     | `number`                    | `2`              | Додатковий відступ для перенесених continuation-рядків           |
-| `caseIndent`             | `number`                    | `1`              | Додатковий відступ для коду під `case/default`                   |
-| `spaceBeforeMethodParen` | `boolean`                   | `false`          | Додавати пробіл перед дужками виклику/оголошення методу          |
-| `keepBlankLines`         | `number`                    | `1`              | Максимальна кількість порожніх рядків підряд                     |
-| `endOfLine`              | `lf \| crlf \| cr \| auto`  | `lf`             | Тип кінця рядка                                                  |
+| Налаштування             | Тип                         | За замовчуванням | Опис                                                           |
+| ------------------------ | --------------------------- | ---------------- | -------------------------------------------------------------- |
+| `enable`                 | `boolean`                   | `true`           | Увімкнути/вимкнути форматер                                    |
+| `printWidth`             | `number`                    | `80`             | Бажана максимальна довжина рядка                               |
+| `tabWidth`               | `number`                    | `2`              | Кількість пробілів на один рівень відступу                     |
+| `useTabs`                | `boolean`                   | `false`          | Використовувати таби замість пробілів                          |
+| `defineParams`           | `none \| inline \| newline` | `none`           | Режим форматування параметрів методу                           |
+| `defineParamsIndent`     | `number`                    | `2`              | Відступ у символах для параметрів при `defineParams = newline` |
+| `continuationIndent`     | `number`                    | `2`              | Додатковий відступ для перенесених continuation-рядків         |
+| `caseIndent`             | `number`                    | `1`              | Додатковий відступ для коду під `case/default`                 |
+| `spaceBeforeMethodParen` | `boolean`                   | `false`          | Додавати пробіл перед дужками виклику/оголошення методу        |
+| `keepBlankLines`         | `number`                    | `1`              | Максимальна кількість порожніх рядків підряд                   |
+| `endOfLine`              | `lf \| crlf \| cr \| auto`  | `lf`             | Тип кінця рядка                                                |
 
 ## Приклад налаштувань
 
@@ -63,8 +63,8 @@ npm test
   "prettierjava.printWidth": 100,
   "prettierjava.tabWidth": 2,
   "prettierjava.useTabs": false,
-  "prettierjava.defailneParams": "newline",
-  "prettierjava.defailneParamsIndent": 2,
+  "prettierjava.defineParams": "newline",
+  "prettierjava.defineParamsIndent": 2,
   "prettierjava.continuationIndent": 2,
   "prettierjava.caseIndent": 1,
   "prettierjava.keepBlankLines": 1,

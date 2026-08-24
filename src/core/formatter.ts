@@ -1,13 +1,13 @@
 export type EndOfLineSetting = 'lf' | 'crlf' | 'cr' | 'auto';
-export type DefailneParamsMode = 'none' | 'inline' | 'newline';
+export type DefineParamsMode = 'none' | 'inline' | 'newline';
 
 export interface JavaFormatterSettings {
   enable: boolean;
   printWidth: number;
   tabWidth: number;
   useTabs: boolean;
-  defailneParams: DefailneParamsMode;
-  defailneParamsIndent: number;
+  defineParams: DefineParamsMode;
+  defineParamsIndent: number;
   continuationIndent: number;
   caseIndent: number;
   spaceBeforeMethodParen: boolean;
@@ -20,8 +20,8 @@ export const DEFAULT_SETTINGS: JavaFormatterSettings = {
   printWidth: 80,
   tabWidth: 2,
   useTabs: false,
-  defailneParams: 'none',
-  defailneParamsIndent: 2,
+  defineParams: 'none',
+  defineParamsIndent: 2,
   continuationIndent: 2,
   caseIndent: 1,
   spaceBeforeMethodParen: false,
@@ -58,6 +58,7 @@ class JavaFormatter {
     const output: string[] = [];
 
     let indentLevel = 0;
+    let continuationDepth = 0;
     let inBlockComment = false;
     let blankLineRun = 0;
     let activeCaseIndent: number | null = null;
@@ -78,11 +79,15 @@ class JavaFormatter {
 
       const leadingClosers = this.countLeadingClosers(trimmed);
       const currentIndent = Math.max(0, indentLevel - leadingClosers);
+      const leadingContinuationClosers = this.countLeadingContinuationClosers(trimmed);
+      const continuationIndentLevel =
+        Math.max(0, continuationDepth - leadingContinuationClosers) > 0 ? Math.max(0, settings.continuationIndent) : 0;
       const caseLabelType = this.getCaseLabelType(trimmed);
       const isCaseLabel = caseLabelType !== null;
       const shouldIndentCaseBody =
         activeCaseIndent !== null && !isCaseLabel && !trimmed.startsWith('}') && currentIndent >= activeCaseIndent;
-      const effectiveIndent = shouldIndentCaseBody ? currentIndent + Math.max(0, settings.caseIndent) : currentIndent;
+      const effectiveIndentBase = shouldIndentCaseBody ? currentIndent + Math.max(0, settings.caseIndent) : currentIndent;
+      const effectiveIndent = effectiveIndentBase + continuationIndentLevel;
 
       const normalized = this.normalizeInlineSpacing(trimmed, inBlockComment, settings);
       const segments = this.layoutLine(normalized, settings.printWidth, effectiveIndent, settings);
@@ -96,7 +101,9 @@ class JavaFormatter {
       }
 
       const stats = this.scanBraces(trimmed, inBlockComment);
+      const continuationStats = this.scanContinuationDelimiters(trimmed, inBlockComment);
       indentLevel = Math.max(0, indentLevel + stats.openCount - stats.closeCount);
+      continuationDepth = Math.max(0, continuationDepth + continuationStats.openCount - continuationStats.closeCount);
       inBlockComment = stats.endsInBlockComment;
 
       if (caseLabelType === 'colon') {
@@ -167,6 +174,20 @@ class JavaFormatter {
     let count = 0;
     for (let i = 0; i < line.length; i += 1) {
       if (line[i] === '}') {
+        count += 1;
+        continue;
+      }
+      break;
+    }
+
+    return count;
+  }
+
+  private countLeadingContinuationClosers(line: string): number {
+    let count = 0;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (ch === ')' || ch === ']') {
         count += 1;
         continue;
       }
@@ -401,11 +422,11 @@ class JavaFormatter {
     }
 
     const params = this.splitTopLevelCommaSeparated(inside);
-    const requestedMode = settings.defailneParams;
+    const requestedMode = settings.defineParams;
     const tail = line.slice(closeParen).trim();
     const afterCloseParen = line.slice(closeParen + 1).trimStart();
     const isDeclarationContext = this.isMethodDeclarationContext(beforeParen, afterCloseParen);
-    const mode: DefailneParamsMode = isDeclarationContext ? requestedMode : 'none';
+    const mode: DefineParamsMode = isDeclarationContext ? requestedMode : 'none';
 
     if (mode === 'inline') {
       return [{ text: line, indentOffset: 0 }];
@@ -422,7 +443,7 @@ class JavaFormatter {
 
     const header = `${beforeParen.trimEnd()}(`;
     const continuationIndent = Math.max(0, settings.continuationIndent);
-    const newlineParamIndentChars = Math.max(0, settings.defailneParamsIndent);
+    const newlineParamIndentChars = Math.max(0, settings.defineParamsIndent);
 
     const segments: LineSegment[] = [{ text: header, indentOffset: 0 }];
 
@@ -794,6 +815,159 @@ class JavaFormatter {
       closeCount,
       endsInBlockComment: inBlockComment,
     };
+  }
+
+  private scanContinuationDelimiters(
+    line: string,
+    startsInBlockComment: boolean,
+  ): {
+    openCount: number;
+    closeCount: number;
+  } {
+    let openCount = 0;
+    let closeCount = 0;
+    let inString = false;
+    let inTextBlock = false;
+    let stringQuote = '"';
+    let escaped = false;
+    let inLineComment = false;
+    let inBlockComment = startsInBlockComment;
+
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      const next = i + 1 < line.length ? line[i + 1] : '';
+      const next2 = i + 2 < line.length ? line[i + 2] : '';
+
+      if (inLineComment) {
+        break;
+      }
+
+      if (inTextBlock) {
+        if (ch === '"' && next === '"' && next2 === '"') {
+          inTextBlock = false;
+          i += 2;
+        }
+        continue;
+      }
+
+      if (inString) {
+        if (!escaped && ch === stringQuote) {
+          inString = false;
+        }
+        escaped = !escaped && ch === '\\';
+        continue;
+      }
+
+      if (ch === '"' && next === '"' && next2 === '"') {
+        inTextBlock = true;
+        i += 2;
+        continue;
+      }
+
+      if (inBlockComment) {
+        if (ch === '*' && next === '/') {
+          inBlockComment = false;
+          i += 1;
+        }
+        continue;
+      }
+
+      if (ch === '/' && next === '/') {
+        inLineComment = true;
+        continue;
+      }
+
+      if (ch === '/' && next === '*') {
+        inBlockComment = true;
+        i += 1;
+        continue;
+      }
+
+      if (ch === '"' || ch === "'") {
+        inString = true;
+        stringQuote = ch;
+        escaped = false;
+        continue;
+      }
+
+      if (ch === '(') {
+        if (!this.isDeclarationStyleContinuationOpenParen(line, i)) {
+          openCount += 1;
+        }
+      } else if (ch === '[') {
+        openCount += 1;
+      } else if (ch === ')' || ch === ']') {
+        closeCount += 1;
+      }
+    }
+
+    return {
+      openCount,
+      closeCount,
+    };
+  }
+
+  private isDeclarationStyleContinuationOpenParen(line: string, parenIndex: number): boolean {
+    const afterParen = line.slice(parenIndex + 1).trim();
+    if (afterParen.length > 0) {
+      return false;
+    }
+
+    const beforeParen = line.slice(0, parenIndex).trimEnd();
+    if (beforeParen.length === 0) {
+      return false;
+    }
+
+    if (!this.isMethodParenContext(beforeParen.split(''))) {
+      return false;
+    }
+
+    if (beforeParen.includes('(') || beforeParen.includes(')')) {
+      return false;
+    }
+
+    if (/\b(return|throw|new|if|for|while|switch|catch|synchronized|assert)\b/.test(beforeParen)) {
+      return false;
+    }
+
+    if (this.hasTopLevelCommaOutsideAngles(beforeParen)) {
+      return false;
+    }
+
+    if (/[=?:]/.test(beforeParen)) {
+      return false;
+    }
+
+    const looksLikeModifierLedDeclaration = /^(public|protected|private|static|final|abstract|synchronized|native|strictfp|default)\b/.test(
+      beforeParen,
+    );
+    const looksLikeTypeDeclaration = /^(class|interface|enum|record)\b/.test(beforeParen);
+    const hasWhitespace = /\s/.test(beforeParen);
+
+    return looksLikeModifierLedDeclaration || looksLikeTypeDeclaration || hasWhitespace;
+  }
+
+  private hasTopLevelCommaOutsideAngles(value: string): boolean {
+    let angleDepth = 0;
+
+    for (let i = 0; i < value.length; i += 1) {
+      const ch = value[i];
+      if (ch === '<') {
+        angleDepth += 1;
+        continue;
+      }
+
+      if (ch === '>') {
+        angleDepth = Math.max(0, angleDepth - 1);
+        continue;
+      }
+
+      if (ch === ',' && angleDepth === 0) {
+        return true;
+      }
+    }
+
+    return false;
   }
 }
 

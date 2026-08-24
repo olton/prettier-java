@@ -10,3 +10,4 @@ tsconfig.json
 assets/
 .github/
 .env
+tests/

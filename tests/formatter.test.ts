@@ -10,8 +10,8 @@ const baseSettings: JavaFormatterSettings = {
   printWidth: 80,
   tabWidth: 2,
   useTabs: false,
-  defailneParams: 'none',
-  defailneParamsIndent: 2,
+  defineParams: 'none',
+  defineParamsIndent: 2,
   continuationIndent: 2,
   caseIndent: 1,
   spaceBeforeMethodParen: false,
@@ -142,8 +142,8 @@ describe('formatJavaCode', () => {
     const result = formatJavaCode(source, {
       ...baseSettings,
       printWidth: 70,
-      defailneParams: 'newline',
-      defailneParamsIndent: 2,
+      defineParams: 'newline',
+      defineParamsIndent: 2,
     });
 
     expect(result).toBe(
@@ -157,28 +157,28 @@ describe('formatJavaCode', () => {
     );
   });
 
-  it('forces inline parameters when defailneParams is inline', () => {
+  it('forces inline parameters when defineParams is inline', () => {
     const source =
       'private static void handleAuthenticationOptions(Map<String, Object> body, HttpExchange exchange, VeryLongTypeName parameterThree) throws IOException{';
 
     const result = formatJavaCode(source, {
       ...baseSettings,
       printWidth: 40,
-      defailneParams: 'inline',
+      defineParams: 'inline',
     });
 
     expect(result).toBe(source);
   });
 
-  it('uses defailneParamsIndent when defailneParams is newline', () => {
+  it('uses defineParamsIndent when defineParams is newline', () => {
     const source =
       'private static void handleAuthenticationOptions(Map<String, Object> body, HttpExchange exchange, VeryLongTypeName parameterThree) throws IOException{';
 
     const result = formatJavaCode(source, {
       ...baseSettings,
       printWidth: 70,
-      defailneParams: 'newline',
-      defailneParamsIndent: 3,
+      defineParams: 'newline',
+      defineParamsIndent: 3,
     });
 
     expect(result).toContain('\n   Map<String, Object> body,');
@@ -186,19 +186,80 @@ describe('formatJavaCode', () => {
     expect(result).toContain('\n   VeryLongTypeName parameterThree');
   });
 
-  it('keeps continuationIndent behavior for call arguments when defailneParams is newline', () => {
+  it('keeps continuationIndent behavior for call arguments when defineParams is newline', () => {
     const source = 'sendJson(exchange, statusCode: 404, mapOf(...entries: "error", mapOf(...entries: "code", "credential_not_found")));';
 
     const result = formatJavaCode(source, {
       ...baseSettings,
-      defailneParams: 'newline',
-      defailneParamsIndent: 0,
+      defineParams: 'newline',
+      defineParamsIndent: 0,
       printWidth: 55,
       continuationIndent: 2,
     });
 
     expect(result).toContain('\n    statusCode: 404,');
     expect(result).toContain('\n    mapOf(');
+  });
+
+  it('indents existing multi-line nested call arguments with one continuation level', () => {
+    const source = [
+      'void run(){',
+      'sendJson(exchange, 200, mapOf(',
+      '"user", mapOf(',
+      '"roles", List.of(',
+      'mapOf("id", "admin"),',
+      'mapOf("id", "viewer")',
+      ')',
+      ')',
+      '));',
+      '}',
+    ].join('\n');
+
+    const result = formatJavaCode(source, {
+      ...baseSettings,
+      continuationIndent: 1,
+    });
+
+    expect(result).toBe(
+      [
+        'void run(){',
+        '  sendJson(exchange, 200, mapOf(',
+        '    "user", mapOf(',
+        '    "roles", List.of(',
+        '    mapOf("id", "admin"),',
+        '    mapOf("id", "viewer")',
+        '    )',
+        '    )',
+        '  ));',
+        '}',
+      ].join('\n'),
+    );
+  });
+
+  it('does not add continuation-depth indentation for multiline declaration headers', () => {
+    const source = ['class A{', 'private static void run(', 'String first,', 'String second', '){', '}', '}'].join('\n');
+
+    const result = formatJavaCode(source, {
+      ...baseSettings,
+      continuationIndent: 2,
+    });
+
+    expect(result).toBe(['class A{', '  private static void run(', '  String first,', '  String second', '  ){', '  }', '}'].join('\n'));
+  });
+
+  it('applies continuation indentation for return call argument lists', () => {
+    const source = ['class A{', 'Map<String, Object> run(){', 'return mapOf(', '"k1", "v1",', '"k2", "v2"', ');', '}', '}'].join('\n');
+
+    const result = formatJavaCode(source, {
+      ...baseSettings,
+      continuationIndent: 1,
+    });
+
+    expect(result).toBe(
+      ['class A{', '  Map<String, Object> run(){', '    return mapOf(', '      "k1", "v1",', '      "k2", "v2"', '    );', '  }', '}'].join(
+        '\n',
+      ),
+    );
   });
 
   it('does not treat braces inside strings and comments as block braces', () => {
