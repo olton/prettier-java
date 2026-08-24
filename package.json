@@ -1,0 +1,139 @@
+{
+  "name": "prettier-java",
+  "displayName": "PrettierJava",
+  "description": "Format Java code.",
+  "version": "0.1.0",
+  "publisher": "SerhiiPimenov",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/olton/prettier-java.git"
+  },
+  "engines": {
+    "vscode": "^1.134.0"
+  },
+  "categories": [
+    "Formatters"
+  ],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0F172A",
+    "theme": "dark"
+  },
+  "activationEvents": [
+    "onLanguage:java"
+  ],
+  "main": "./dist/index.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "prettierjava.format",
+        "title": "PrettierJava: Format"
+      },
+      {
+        "command": "prettierjava.setAsDefaultFormatter",
+        "title": "PrettierJava: Set As Default Formatter"
+      }
+    ],
+    "configurationDefaults": {
+      "[java]": {
+        "editor.defaultFormatter": "SerhiiPimenov.prettier-java"
+      }
+    },
+    "configuration": {
+      "title": "PrettierJava Settings",
+      "properties": {
+        "prettierjava.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable PrettierJava extension."
+        },
+        "prettierjava.printWidth": {
+          "type": "number",
+          "default": 80,
+          "description": "The line length where PrettierJava will try to wrap."
+        },
+        "prettierjava.tabWidth": {
+          "type": "number",
+          "default": 2,
+          "description": "Number of spaces per indentation level."
+        },
+        "prettierjava.useTabs": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indent lines with tabs instead of spaces."
+        },
+        "prettierjava.defailneParams": {
+          "type": "string",
+          "default": "none",
+          "enum": [
+            "none",
+            "inline",
+            "newline"
+          ],
+          "description": "Controls method parameter layout: automatic, force inline, or force one-parameter-per-line."
+        },
+        "prettierjava.defailneParamsIndent": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "description": "Indent size in characters for parameters when defailneParams is set to newline."
+        },
+        "prettierjava.continuationIndent": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "description": "Additional indentation levels for wrapped continuation lines."
+        },
+        "prettierjava.caseIndent": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "description": "Additional indentation levels for statements under case/default labels."
+        },
+        "prettierjava.spaceBeforeMethodParen": {
+          "type": "boolean",
+          "default": false,
+          "description": "Insert a space before method declaration/call parentheses."
+        },
+        "prettierjava.keepBlankLines": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "description": "Maximum number of consecutive blank lines to keep."
+        },
+        "prettierjava.endOfLine": {
+          "type": "string",
+          "default": "lf",
+          "enum": [
+            "lf",
+            "crlf",
+            "cr",
+            "auto"
+          ],
+          "description": "Which end of line characters to apply."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "vscode:prepublish": "npm run build",
+    "check": "tsc --noEmit -p .",
+    "compile": "node -e \"const pkg=require('./package.json'); require('child_process').execSync(`vsce package --out ./bin/${pkg.name}-${pkg.version}.vsix`, {stdio: 'inherit'})\"",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "java",
+    "vscode",
+    "formatter"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "@types/vscode": "^1.134.0",
+    "@vscode/vsce": "^3.9.2",
+    "typescript": "^7.0.2",
+    "vitest": "^3.2.4"
+  }
+}
